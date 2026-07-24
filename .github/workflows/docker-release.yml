@@ -19,7 +19,7 @@ jobs:
         uses: docker/login-action@master
         with:
           username: ${{ vars.DOCKER_USERNAME }}
-          password: ${{ vars.DOCKER_PASSWORD }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
       - name: Build image
         run: docker build . -f Dockerfile -t ${{ vars.DOCKER_IMAGE_NAME }}:latest
       - name: Tag to remote
