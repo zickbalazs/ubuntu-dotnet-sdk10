@@ -1,0 +1,31 @@
+on:
+  push:
+    tags: "v*.*.*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dockerfile
+        run: docker build . -f Dockerfile -t ${{ vars.DOCKER_IMAGE_NAME }}
+  publish:
+    needs:
+      - build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to docker.io
+        uses: docker/login-action@master
+        with:
+          username: ${{ vars.DOCKER_USERNAME }}
+          password: ${{ vars.DOCKER_PASSWORD }}
+      - name: Build image
+        run: docker build . -f Dockerfile -t ${{ vars.DOCKER_IMAGE_NAME }}:latest
+      - name: Tag to remote
+        run: |
+          docker tag ${{ vars.DOCKER_IMAGE_NAME }}:latest ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }}:latest
+          docker tag ${{ vars.DOCKER_IMAGE_NAME }}:latest ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }}:${{ github.ref_name }}
+      - name: Push to remote
+        run: |
+          docker push ${{ vars.DOCKER_USERNAME }}/${{ vars.DOCKER_IMAGE_NAME }} --all-tags
