@@ -8,9 +8,7 @@ RUN <<EOF
     echo "${APK_SOURCE}${APK_VERSION}/community" >> /etc/apk/repositories
 
     apk update && \
-    apk add --update-cache dotnet10-sdk \
-            dotnet7-sdk \
-            dotnet8-sdk
+    apk add --update-cache dotnet10-sdk
     rm -rf /var/cache/apk/*
 EOF
 
